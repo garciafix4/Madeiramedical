@@ -83,7 +83,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
                     <p className="text-white/50 text-sm font-medium uppercase tracking-widest mb-3">{d.hero.headline} · {d.hero.subheadline}</p>
                     {/* Slogan — main headline */}
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-snug mb-6 text-white">
-                      {d.hero.slogan.split(". ").map((sentence, i, arr) => (
+                      {d.hero.slogan.split(". ").map((sentence: string, i: number, arr: string[]) => (
                         <span key={i} className={`block ${i === arr.length - 1 ? "gradient-text" : ""}`}>
                           {sentence}{i < arr.length - 1 ? "." : ""}
                         </span>
@@ -176,7 +176,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
                   </AnimatedSection>
 
                   <div className="grid grid-cols-3 gap-4 mb-8">
-                    {d.location.stats.map((stat) => (
+                    {d.location.stats.map((stat: { value: string; label: string }) => (
                       <AnimatedCounter key={stat.label} value={stat.value} label={stat.label} />
                     ))}
                   </div>
@@ -252,7 +252,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
                         <p className="text-xs font-semibold mb-3" style={{ color: "#046b9f" }}>{doctor.specialty}</p>
                         {doctor.services.length > 0 && (
                           <ul className="text-xs text-gray-500 space-y-1 mb-4 flex-1">
-                            {doctor.services.slice(0, 4).map((s) => (
+                            {doctor.services.slice(0, 4).map((s: string) => (
                               <li key={s} className="flex items-start gap-1.5">
                                 <span className="mt-0.5 shrink-0 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "#046b9f", marginTop: "5px" }} />
                                 {s}
@@ -288,7 +288,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               </AnimatedSection>
 
               <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {d.why.cards.map((card) => (
+                {d.why.cards.map((card: { icon: string; title: string; description: string }) => (
                   <StaggerItem key={card.title}>
                     <div className="glass-card rounded-2xl p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl h-full cursor-default">
                       <div className="text-4xl mb-4">{card.icon}</div>
@@ -345,7 +345,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <div>
                 <h4 className="font-semibold text-sm uppercase tracking-wide text-white/40 mb-4">{d.footer.nav}</h4>
                 <ul className="space-y-2">
-                  {d.footer.links.map((link) => (
+                  {d.footer.links.map((link: { href: string; label: string }) => (
                     <li key={link.href}>
                       <a href={link.href} className="text-white/60 hover:text-white text-sm transition-colors">{link.label}</a>
                     </li>

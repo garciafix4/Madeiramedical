@@ -7,6 +7,7 @@ import { getAllDoctors } from "@/lib/db/doctors";
 import { getSiteConfig } from "@/lib/db/config";
 import { SITE as SITE_FALLBACK } from "@/lib/content";
 import { getDict } from "@/lib/i18n";
+import { SPECIALTY_FAQ_EN } from "@/lib/specialties-faq-en";
 import { Navbar } from "@/components/Navbar";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 
@@ -137,12 +138,14 @@ export default async function SpecialtyPage({ params }: Props) {
     ],
   };
 
+  const faqItems = isEn ? (SPECIALTY_FAQ_EN[slug] ?? spec.faq) : spec.faq;
+
   const jsonLdFaq =
-    !isEn && spec.faq.length > 0
+    faqItems.length > 0
       ? {
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: spec.faq.map((f) => ({
+          mainEntity: faqItems.map((f) => ({
             "@type": "Question",
             name: f.q,
             acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -318,7 +321,7 @@ export default async function SpecialtyPage({ params }: Props) {
         )}
 
         {/* ── FAQ ───────────────────────────────────────────────── */}
-        {spec.faq.length > 0 && (
+        {faqItems.length > 0 && (
           <section className="py-14 px-4" style={{ backgroundColor: "#fff" }}>
             <div className="max-w-3xl mx-auto">
               <h2
@@ -329,7 +332,7 @@ export default async function SpecialtyPage({ params }: Props) {
               </h2>
 
               <div className="space-y-3">
-                {spec.faq.map((item, i) => (
+                {faqItems.map((item, i) => (
                   <details
                     key={i}
                     className="group rounded-xl border border-gray-100 overflow-hidden"

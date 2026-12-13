@@ -1,3 +1,4 @@
+import { SPECIALTIES_MAP } from "@/lib/content";
 import { createServerSupabase } from "@/lib/supabase";
 
 export interface FAQ {
@@ -94,4 +95,40 @@ export async function deleteSpecialty(id: string): Promise<void> {
   const supabase = createServerSupabase();
   const { error } = await supabase.from("specialties").delete().eq("id", id);
   if (error) throw error;
+}
+
+// ── Fallback ───────────────────────────────────────────────────
+// Si la tabla `specialties` de Supabase está vacía o falla, las páginas
+// /[lang]/especialidades/[slug] daban 404 aunque están en el sitemap.
+// Usamos el contenido de SPECIALTIES_MAP (src/lib/content.ts) como respaldo.
+
+function fromStatic(s: (typeof SPECIALTIES_MAP)[number]): Specialty {
+  return {
+    id: s.slug,
+    slug: s.slug,
+    name: s.name,
+    name_en: s.nameEn ?? null,
+    headline: s.headline ?? null,
+    headline_en: s.headlineEn ?? null,
+    description: s.description ?? null,
+    description_en: s.descriptionEn ?? null,
+    keywords: s.keywords ?? [],
+    doctor_slugs: s.doctorSlugs ?? [],
+    faq: s.faq ?? [],
+    active: true,
+    created_at: "",
+    updated_at: "",
+  };
+}
+
+export async function getSpecialtyBySlugWithFallback(slug: string): Promise<Specialty | null> {
+  const fromDb = await getSpecialtyBySlug(slug).catch(() => null);
+  if (fromDb) return fromDb;
+  const s = SPECIALTIES_MAP.find((x) => x.slug === slug);
+  return s ? fromStatic(s) : null;
+}
+
+export async function getAllSpecialtiesWithFallback(): Promise<Specialty[]> {
+  const fromDb = await getAllSpecialties().catch(() => [] as Specialty[]);
+  return fromDb.length > 0 ? fromDb : SPECIALTIES_MAP.map(fromStatic);
 }

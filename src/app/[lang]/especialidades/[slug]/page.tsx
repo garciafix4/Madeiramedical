@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSpecialtyBySlug, getAllSpecialties } from "@/lib/db/specialties";
+import { getSpecialtyBySlugWithFallback, getAllSpecialtiesWithFallback } from "@/lib/db/specialties";
 import { getAllDoctors } from "@/lib/db/doctors";
 import { getSiteConfig } from "@/lib/db/config";
-import { SITE as SITE_FALLBACK, SPECIALTIES_MAP as SPECIALTIES_FALLBACK } from "@/lib/content";
+import { SITE as SITE_FALLBACK } from "@/lib/content";
 import { getDict } from "@/lib/i18n";
 import { Navbar } from "@/components/Navbar";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -15,8 +15,7 @@ export const revalidate = 3600;
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateStaticParams() {
-  const specialtiesFromDb = await getAllSpecialties().catch(() => []);
-  const specialties = specialtiesFromDb.length > 0 ? specialtiesFromDb : SPECIALTIES_FALLBACK;
+  const specialties = await getAllSpecialtiesWithFallback();
   const langs = ["es", "en"];
   return langs.flatMap((lang) => specialties.map((spec) => ({ lang, slug: spec.slug })));
 }
@@ -24,7 +23,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   const [spec, siteConfig] = await Promise.all([
-    getSpecialtyBySlug(slug),
+    getSpecialtyBySlugWithFallback(slug),
     getSiteConfig("SITE").catch(() => null),
   ]);
   if (!spec) return {};
@@ -76,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SpecialtyPage({ params }: Props) {
   const { lang, slug } = await params;
   const [spec, allDoctors, siteConfig] = await Promise.all([
-    getSpecialtyBySlug(slug),
+    getSpecialtyBySlugWithFallback(slug),
     getAllDoctors().catch(() => []),
     getSiteConfig("SITE").catch(() => null),
   ]);
@@ -138,6 +137,19 @@ export default async function SpecialtyPage({ params }: Props) {
     ],
   };
 
+  const jsonLdFaq =
+    !isEn && spec.faq.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: spec.faq.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }
+      : null;
+
   const whatsappMsg = isEn
     ? `Hello, I'd like to book an appointment for ${specName} at Madeira Medical Group`
     : `Hola, quiero agendar una cita de ${specName} en Madeira Medical Group`;
@@ -147,7 +159,7 @@ export default async function SpecialtyPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLdClinic, jsonLdBreadcrumb]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLdClinic, jsonLdBreadcrumb, ...(jsonLdFaq ? [jsonLdFaq] : [])]) }}
       />
       <WhatsAppButton />
       <Navbar d={d} />
